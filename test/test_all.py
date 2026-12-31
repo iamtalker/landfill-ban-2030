@@ -76,6 +76,8 @@ class Facility(unittest.TestCase):
                 self.assertIn(s, text)
         self.assertIn(f'{high / 1e4:.0f}만 톤', PAGE)
         self.assertEqual({r[0] for r in F['sido'] if r[4] < r[2]}, {'대구', '광주', '대전', '전남'})
+        daegu = next(r for r in F['sido'] if r[0] == '대구')
+        self.assertIn(f'{360 * 365 * facility.FULL / 1e4:.1f}만 톤이라 모자라던 {(daegu[2] - daegu[3]) / 1e4:.1f}만 톤보다', PAGE)
         self.assertAlmostEqual(F['top_quarter'], facility.FULL, delta=.01)
         drop = min(P, key=lambda p: p[4][2] - (p[4][0] or 0))
         self.assertEqual(drop[:2] + [drop[4][2]], ['전남', '여수시', 0])
