@@ -25,4 +25,4 @@
 - 시군이 스스로 적어 낸 값이라, 해마다 크게 달라진 곳은 까닭을 알 수 없습니다. 새 소각시설 계획은 이 자료에 없습니다.
 - 소각장과 매립장은 같은 통계의 처리업체현황 가운데 공공소각, 공공매립 표에서 읽습니다(`facility.py`).
 
-`python fetch.py`(자료 받기), `python build.py`와 `python facility.py`(셈하기, openpyxl 필요), `python -m unittest test/test_all.py`(확인). 코드는 MIT 라이선스입니다.
+`python fetch.py`(자료 받기), `python build.py`, `python facility.py`, `python how.py`(셈하기, openpyxl 필요), `python -m unittest test/test_all.py`(확인). 코드는 MIT 라이선스입니다.

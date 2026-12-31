@@ -8,6 +8,7 @@ ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 import build
 import facility
+import how
 
 D = json.loads((ROOT / 'data/result.json').read_text(encoding='utf-8'))
 PAGE = (ROOT / 'index.html').read_text(encoding='utf-8')
@@ -87,6 +88,28 @@ class Facility(unittest.TestCase):
         self.assertAlmostEqual(F['top_quarter'], facility.FULL, delta=.01)
         drop = min(P, key=lambda p: p[4][2] - (p[4][0] or 0))
         self.assertEqual(drop[:2] + [drop[4][2]], ['전남', '여수시', 0])
+
+
+class How(unittest.TestCase):
+    def test_ways(self):
+        blank = [None] * 4
+        head = [['시도', '시군구', '폐기물 종류', None, None, '2025년 발생량', '총계', *[None] * 5, '공공처리', *[None] * 5, '자가처리', *[None] * 5, '위탁처리', *[None] * 5], blank, blank]
+        row = ['경남', '가군', '종량제방식 등 혼합배출', '소계', None, 100, 5, 0, 0, 90, 4, 1, 0, 0, 0, 20, 4, 0, 0, 0, 0, 0, 0, 0, 5, 0, 0, 70, 0, 1]
+        got = how.ways(head + [row])
+        self.assertEqual(got, {('경남', '가군'): [100, 4, 20, 70, 5, 1]})
+        self.assertEqual(how.main_way(got['경남', '가군']), '맡겨 태움')
+        self.assertEqual(how.main_way([100, 0, 50, 50, 0, 0]), '섞어 씀')
+
+    def test_words(self):
+        H = json.loads((ROOT / 'data/how.json').read_text(encoding='utf-8'))
+        self.assertEqual(set(H), {f'{p[0]} {p[1]}' for p in P if p[4][-1] / p[2] < .01})
+        n = lambda w: list(H.values()).count(w)
+        self.assertIn(f"{len(H)}곳 가운데 {n('공공 소각장')}곳은 공공 소각장에서, {n('맡겨 태움')}곳은 맡겨서 태우고, {n('재활용이나 연료로')}곳은 재활용하거나 연료로 만들고, {n('섞어 씀')}곳은", PAGE)
+        self.assertEqual((H['전북 부안군'], H['경남 남해군']), ('맡겨 태움', '공공 소각장'))
+        for p in P:
+            if p[1] in ('부안군', '남해군'):
+                self.assertGreater(p[4][0], 5000)
+                self.assertEqual(p[4][2], 0)
 
 
 if __name__ == '__main__':
