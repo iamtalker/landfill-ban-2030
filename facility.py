@@ -29,17 +29,22 @@ def num(x):
 
 
 def table(rows, want):
-    """시설 한 줄씩 (시도, 시군구, 시설 이름, {열 이름: 값}). want는 {이름: 머리글에 든 말}. 같은 머리글의 다음 칸은 (말, 몇 칸 뒤)로 적는다"""
+    """시설 한 줄씩 (시도, 시군구, 시설 이름, {열 이름: 값}). want는 {이름: 머리글에 든 말}. 같은 머리글의 다음 칸은 (말, 몇 칸 뒤)로 적는다.
+    모든 칸이 똑같은 줄이 두 번 나오면 하나로 센다(2025년 청도군 매립시설)"""
     rows = [list(r) for r in rows if any(c is not None for c in r)]
     h = next(i for i, r in enumerate(rows) if r[0] == '연번')
     clean = [re.sub(r'\s', '', str(c or '')) for c in rows[h]]
     at = {k: next(i for i, c in enumerate(clean) if w in c) + d for k, (w, d) in want.items()}
-    sido, gu, out = '', '', []
+    sido, gu, out, seen = '', '', [], set()
     for r in rows[h + 1:]:
         if r[1]:
             sido, gu = str(r[1]).strip(), ''
         gu = str(r[2] or gu).strip()
         if sido and r[3] and gu not in ('합계', '소계'):
+            key = (sido, gu, *map(str, r[3:]))
+            if key in seen:
+                continue
+            seen.add(key)
             out.append((sido, gu, str(r[3]).strip(), {k: num(r[i]) for k, i in at.items()}))
     return out
 

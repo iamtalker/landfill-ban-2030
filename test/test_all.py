@@ -58,7 +58,7 @@ class Words(unittest.TestCase):
 class Facility(unittest.TestCase):
     def test_table(self):
         rows = [['연번', '시도', '시군구', '시설명', '시설용량', '2025년\n처리량'], [None] * 6, ['2개소', '전국', '합계', None, 30, 9], ['2개소', '경남', '소계', None, 30, 9],
-                [1, None, '가군', '하나', '10', '1,000.5'], [2, None, None, '둘', 20, None]]
+                [1, None, '가군', '하나', '10', '1,000.5'], [2, None, None, '하나', '10', '1,000.5'], [2, None, None, '둘', 20, None]]
         got = facility.table(rows, facility.BURN)
         self.assertEqual(got, [('경남', '가군', '하나', {'cap': 10, 'ton': 1000.5}), ('경남', '가군', '둘', {'cap': 20, 'ton': 0})])
         self.assertAlmostEqual(facility.spare(got), 10 * 365 * .8 - 1000.5)  # 멈춘 곳은 빼고
