@@ -16,6 +16,10 @@ import build
 HERE = Path(__file__).parent
 FULL = .8  # 하루 48톤 이상 소각장 가운데 위쪽 4분의 1이 2025년에 해낸 만큼(시설용량 x 365일의 80%)
 
+# 2026년 5월 정부가 지방재정투자심사를 면제하기로 한 소각시설 20곳 가운데 수도권 밖 15곳(이투데이 2026-05-22)
+FAST = ['세종 세종시', '충북 충주시', '충북 영동군', '충남 아산시', '전북 전주시', '전남 담양군', '전남 고흥군', '전남 영암군', '전남 장성군', '전남 완도군',
+        '대구', '경북 김천시', '경북 고령군', '경남 창녕군', '강원 철원군']
+
 
 def num(x):
     try:
@@ -68,7 +72,7 @@ if __name__ == '__main__':
     big = sorted(v['ton'] / v['cap'] / 365 for _, _, _, v in burn if v['cap'] >= 48)
     out = {'top_quarter': round(big[int(len(big) * .75)], 3),
            'landfill_ton': {y: round(sum(v['ton'] for s, _, _, v in got[y][1] if s not in build.CAPITAL)) for y in build.YEARS},
-           'count': [len(burn), len(bury)], 'sido': [], 'places': {}}
+           'count': [len(burn), len(bury)], 'fast': FAST, 'sido': [], 'places': {}}
     for s in sorted({k[0] for k in home if k[0] not in build.CAPITAL}):
         b = [x for x in burn if x[0] == s]
         out['sido'].append([s, round(sum(v[3] for k, v in home.items() if k[0] == s)), round(sum(v[5] for k, v in home.items() if k[0] == s)), round(spare(b)), round(spare(b, .9))])

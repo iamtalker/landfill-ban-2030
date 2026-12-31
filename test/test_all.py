@@ -78,6 +78,12 @@ class Facility(unittest.TestCase):
         self.assertEqual({r[0] for r in F['sido'] if r[4] < r[2]}, {'대구', '광주', '대전', '전남'})
         daegu = next(r for r in F['sido'] if r[0] == '대구')
         self.assertIn(f'{360 * 365 * facility.FULL / 1e4:.1f}만 톤이라 모자라던 {(daegu[2] - daegu[3]) / 1e4:.1f}만 톤보다', PAGE)
+        fast = sum(p[4][2] for p in P if f'{p[0]} {p[1]}' in F['fast'])
+        whole = D['outside']['2025'][2]
+        self.assertEqual(sum(f'{p[0]} {p[1]}' in F['fast'] for p in P), len(F['fast']) - 1)  # 대구는 시 전체
+        self.assertIn(f'모두 {fast / 1e4:.1f}만 톤으로 전체의 {fast / whole:.0%}입니다. 대구까지 더해도 {(fast + daegu[1]) / whole:.0%}입니다', PAGE)
+        self.assertFalse({f'{p[0]} {p[1]}' for p in P if p[1] in ('진주시', '창원시', '천안시', '광양시', '경산시')} & set(F['fast']))
+        self.assertEqual(round((D['outside']['2024'][2] + D['business']['2024'][0]) / 1e4), 126)
         self.assertAlmostEqual(F['top_quarter'], facility.FULL, delta=.01)
         drop = min(P, key=lambda p: p[4][2] - (p[4][0] or 0))
         self.assertEqual(drop[:2] + [drop[4][2]], ['전남', '여수시', 0])
