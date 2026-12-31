@@ -7,11 +7,13 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 import build
+import facility
 
 D = json.loads((ROOT / 'data/result.json').read_text(encoding='utf-8'))
 PAGE = (ROOT / 'index.html').read_text(encoding='utf-8')
 README = (ROOT / 'README.md').read_text(encoding='utf-8')
 P = D['places']
+F = json.loads((ROOT / 'data/facility.json').read_text(encoding='utf-8'))
 
 
 class Data(unittest.TestCase):
@@ -50,6 +52,33 @@ class Words(unittest.TestCase):
         more = sum(p[4][0] is not None and p[4][2] > p[4][0] * 1.1 and p[4][2] - p[4][0] > 500 for p in P)
         self.assertIn(f'<li>{more}곳은 2023년보다', PAGE)
         self.assertFalse(re.search(r'\{[a-z0-9]+\}', PAGE.split('<script>')[0].split('</style>')[1]))
+
+
+class Facility(unittest.TestCase):
+    def test_table(self):
+        rows = [['연번', '시도', '시군구', '시설명', '시설용량', '2025년\n처리량'], [None] * 6, ['2개소', '전국', '합계', None, 30, 9], ['2개소', '경남', '소계', None, 30, 9],
+                [1, None, '가군', '하나', '10', '1,000.5'], [2, None, None, '둘', 20, None]]
+        got = facility.table(rows, facility.BURN)
+        self.assertEqual(got, [('경남', '가군', '하나', {'cap': 10, 'ton': 1000.5}), ('경남', '가군', '둘', {'cap': 20, 'ton': 0})])
+        self.assertAlmostEqual(facility.spare(got), 10 * 365 * .8 - 1000.5)  # 멈춘 곳은 빼고
+        self.assertEqual(facility.spare([('울산', '남구', '슬러지 시설', {'cap': 10, 'ton': 1})]), 0)
+
+    def test_matches_places(self):
+        self.assertAlmostEqual(sum(r[1] for r in F['sido']), D['outside']['2025'][2], delta=20)
+        self.assertAlmostEqual(sum(r[2] for r in F['sido']), D['outside']['2025'][3], delta=20)
+        self.assertLessEqual(set(F['places']), {f'{p[0]} {p[1]}' for p in P})
+
+    def test_words(self):
+        fire, low, high = (sum(r[i] for r in F['sido']) for i in (2, 3, 4))
+        a, b = F['landfill_ton']['2023'], F['landfill_ton']['2025']
+        for text in (PAGE, README):
+            for s in (f'{fire / 1e4:.0f}만 톤', f'{low / 1e4:.0f}만 톤', f'{a / 1e4:.0f}만 톤', f'{b / 1e4:.0f}만 톤', f'{1 - b / a:.0%} 줄', f"{F['places']['전남 여수시']['fill'][2] / 1e4:.1f}만 톤"):
+                self.assertIn(s, text)
+        self.assertIn(f'{high / 1e4:.0f}만 톤', PAGE)
+        self.assertEqual({r[0] for r in F['sido'] if r[4] < r[2]}, {'대구', '광주', '대전', '전남'})
+        self.assertAlmostEqual(F['top_quarter'], facility.FULL, delta=.01)
+        drop = min(P, key=lambda p: p[4][2] - (p[4][0] or 0))
+        self.assertEqual(drop[:2] + [drop[4][2]], ['전남', '여수시', 0])
 
 
 if __name__ == '__main__':
