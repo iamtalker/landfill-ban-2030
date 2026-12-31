@@ -83,6 +83,13 @@ class Facility(unittest.TestCase):
         whole = D['outside']['2025'][2]
         self.assertEqual(sum(f'{p[0]} {p[1]}' in F['fast'] for p in P), len(F['fast']) - 1)  # 대구는 시 전체
         self.assertIn(f'모두 {fast / 1e4:.1f}만 톤으로 전체의 {fast / whole:.0%}입니다. 대구까지 더해도 {(fast + daegu[1]) / whole:.0%}입니다', PAGE)
+        three = sum(p[4][2] for p in P if p[0] == '경남' and p[1] in ('진주시', '사천시', '양산시'))
+        self.assertIn(f'세 곳은 2025년에 {three / 1e4:.1f}만 톤을 묻었습니다', PAGE)
+        gn = next(r for r in F['sido'] if r[0] == '경남')
+        for text in (PAGE, README):
+            self.assertRegex(text, f'{gn[3] / 1e4:.1f}만 톤[^.]*[^0-9.]{gn[2] / 1e4:.1f}만 톤')
+        self.assertIn(f'한 해 {150 * 365 * facility.FULL / 1e4:.1f}만 톤이 더해집니다', PAGE)
+        self.assertGreater(gn[3] + 150 * 365 * facility.FULL, gn[2] * 1.5)
         self.assertFalse({f'{p[0]} {p[1]}' for p in P if p[1] in ('진주시', '창원시', '천안시', '광양시', '경산시')} & set(F['fast']))
         self.assertEqual(round((D['outside']['2024'][2] + D['business']['2024'][0]) / 1e4), 126)
         self.assertAlmostEqual(F['top_quarter'], facility.FULL, delta=.01)
